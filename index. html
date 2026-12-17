@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CALL ME – Casual Connect & Chat</title>
+  <style>
+    :root {
+      --bg-dark: #070913;
+      --bg-elevated: #0f1426;
+      --bg-card: rgba(20, 27, 49, 0.92);
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --text-primary: #f5f7ff;
+      --text-secondary: #9aa4c7;
+      --text-muted: #687296;
+      --cyan: #22d3ee;
+      --blue: #3b82f6;
+      --purple: #a855f7;
+      --magenta: #ec4899;
+      --grad-brand: linear-gradient(135deg, #22d3ee 0%, #3b82f6 48%, #a855f7 82%, #ec4899 100%);
+      --grad-soft: linear-gradient(135deg, rgba(34,211,238,0.16), rgba(168,85,247,0.16));
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #131c3a 0%, #060811 70%);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 860px;
+      background: var(--bg-dark);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (min-width: 520px) {
+      .app-shell {
+        height: 92vh;
+        border-radius: 34px;
+      }
+    }
+
+    .logo-ring {
+      position: relative;
+      border-radius: 26%;
+      padding: 2.5px;
+      background: var(--grad-brand);
+      box-shadow: 0 0 24px rgba(59, 130, 246, 0.35), 0 0 24px rgba(236, 72, 153, 0.22);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: calc(26% - 2px);
+      background: #080b16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Solid dark login screen so background content never bleeds through */
+    .login-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: #070913;
+      padding: 26px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .login-screen.hidden {
+      display: none;
+    }
+
+    .brand-hero {
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .brand-hero .logo-ring {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 12px;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      background: var(--grad-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-tagline {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .promo-banner {
+      margin-top: 14px;
+      background: var(--grad-soft);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+      text-align: left;
+    }
+
+    .promo-banner strong {
+      color: var(--cyan);
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: #0e1426;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: var(--cyan);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 15px;
+      background: var(--grad-brand);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .login-foot {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #090d1a;
+      border-bottom: 1px solid var(--border-subtle);
+      z-index: 10;
+    }
+
+    .top-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-brand .logo-ring {
+      width: 34px;
+      height: 34px;
+    }
+
+    .top-brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .top-brand-sub {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .quota-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      cursor: pointer;
+    }
+
+    .quota-pill.locked {
+      background: rgba(236, 72, 153, 0.16);
+      color: #f9a8d4;
+      border-color: rgba(236, 72, 153, 0.45);
+    }
+
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--grad-brand);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #0c1122;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .avatar-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--grad-brand);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .user-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .user-meta {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn.call {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .call-box {
+      background: linear-gradient(145deg, rgba(34, 211, 238, 0.12), rgba(168, 85, 247, 0.14));
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .call-timer {
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: 6px 0;
+      color: var(--cyan);
+    }
+
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 220px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 4px 2px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 16px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .msg.them {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.me {
+      align-self: flex-end;
+      background: var(--grad-brand);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.system {
+      align-self: center;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 11.5px;
+      max-width: 95%;
+      text-align: center;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: #090d1a;
+      border-top: 1px solid var(--border-subtle);
+      padding: 8px 6px 10px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 12, 0.86);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #10162b;
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      border-radius: 22px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .modal-card .logo-ring {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+    }
+
+    .plan-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .plan-box {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+    }
+
+    .plan-box.selected {
+      border-color: var(--cyan);
+      background: rgba(34, 211, 238, 0.12);
+    }
+
+    .pay-methods {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .pay-chip {
+      padding: 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .pay-chip.selected {
+      border-color: var(--magenta);
+      background: rgba(236, 72, 153, 0.16);
+    }
+
+    .about-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .about-box .logo-ring {
+      width: 50px;
+      height: 50px;
+    }
+
+    .muted {
+      color: var(--text-secondary);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Reusable SVG Logo Template -->
+  <svg width="0" height="0" style="position:absolute;visibility:hidden;">
+    <defs>
+      <linearGradient id="callMeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#22d3ee" />
+        <stop offset="50%" stop-color="#3b82f6" />
+        <stop offset="100%" stop-color="#ec4899" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app-shell">
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-screen">
+      <div>
+        <div class="brand-hero">
+          <div class="logo-ring">
+            <div class="logo-inner">
+              <svg viewBox="0 0 64 64" width="56" height="56" fill="none">
+                <rect x="6" y="6" width="52" height="52" rx="14" fill="url(#callMeGrad)" opacity="0.22" />
+                <circle cx="22" cy="24" r="6" fill="url(#callMeGrad)" />
+                <path d="M12 45c0-6 4.5-10 10-10s10 4 10 10" stroke="url(#callMeGrad)" stroke-width="3.2" stroke-linecap="round" />
+                <circle cx="42" cy="24" r="6" fill="url(#callMeGrad)" />
+                <path d="M32 45c0-6 4.5-10 10-10s10 4 10 10" stroke="url(#callMeGrad)" stroke-width="3.2" stroke-linecap="round" />
+                <path d="M29 19c1.8 1.6 1.8 4.4 0 6M35 19c-1.8 1.6-1.8 4.4 0 6" stroke="#22d3ee" stroke-width="2.4" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+          <div class="brand-title">CALL ME</div>
+          <div class="brand-tagline">Casual Connect &amp; Live Chat Demo</div>
+        </div>
+
+        <div class="promo-banner">
+          <strong>1st Message FREE on Login!</strong><br />
+          Log in to send your <strong>1st message free</strong>. Sending a <strong>2nd message</strong> triggers the paid unlock demo.
+        </div>
+
+        <div class="login-form">
+          <div class="input-group">
+            <label for="loginName">Your Display Name</label>
+            <input id="loginName" class="input-field" type="text" value="Aarav" placeholder="Enter your name" />
+          </div>
+          <div class="input-group">
+            <label for="loginPhone">Phone or Email (Demo)</label>
+            <input id="loginPhone" class="input-field" type="text" value="+880 1700-000000" placeholder="Enter phone or email" />
+          </div>
+          <button class="btn-primary" onclick="handleLogin()">Login &amp; Start (1 Free Message)</button>
+        </div>
+      </div>
+
+      <div class="login-foot">Demo Preview • 1st Message Free, 2nd Message Paid Unlock</div>
+    </div>
+
+    <!-- TOP HEADER -->
+    <header class="top-bar">
+      <div class="top-brand">
+        <div class="logo-ring">
+          <div class="logo-inner">
+            <svg viewBox="0 0 64 64" width="24" height="24" fill="none">
+              <circle cx="23" cy="25" r="6" fill="url(#callMeGrad)" />
+              <circle cx="41" cy="25" r="6" fill="url(#callMeGrad)" />
+              <path d="M14 44c0-5 4-8 9-8s9 3 9 8M32 44c0-5 4-8 9-8s9 3 9 8" stroke="url(#callMeGrad)" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="top-brand-name">CALL ME</div>
+          <div class="top-brand-sub" id="headerUserLabel">Logged in as Aarav</div>
+        </div>
+      </div>
+      <button id="quotaBadge" class="quota-pill" onclick="openPaywall()">1 Free Msg Left</button>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="content-area">
+      <section id="tab-discover" class="tab-panel active">
+        <div class="card">
+          <div class="section-title">
+            <span>Filter Vibe</span>
+            <span class="muted" id="onlineCount">3 online</span>
+          </div>
+          <div class="chip-row">
+            <button class="chip active" onclick="filterVibe('All', this)">All</button>
+            <button class="chip" onclick="filterVibe('Voice Chat', this)">Voice Chat</button>
+            <button class="chip" onclick="filterVibe('Late Night', this)">Late Night</button>
+            <button class="chip" onclick="filterVibe('Music', this)">Music</button>
+          </div>
+        </div>
+
+        <div id="discoverList" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+        <div class="call-box">
+          <div class="muted" id="callStatusText">Quick Match Ready — Tap Call on any profile</div>
+          <div class="call-timer" id="callTimer">00:00</div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="mini-btn" id="muteBtn" onclick="toggleMute()">Mute: OFF</button>
+            <button class="mini-btn" onclick="endCall()" style="background:rgba(239,68,68,0.2);border-color:rgba(239,68,68,0.45);color:#fca5a5;">End Call</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-rooms" class="tab-panel">
+        <div class="card">
+          <div class="section-title">Live Audio Rooms</div>
+          <p class="muted">Join a casual voice hangout and test live status.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+            <div class="user-card">
+              <div class="user-info">
+                <div class="user-name">Dhaka Night Chill</div>
+                <div class="user-meta">14 listening • Host: Nila</div>
+              </div>
+              <button class="mini-btn call" onclick="joinRoom('Dhaka Night Chill')">Join</button>
+            </div>
+            <div class="user-card">
+              <div class="user-info">
+                <div class="user-name">Lo-Fi &amp; Coffee Talk</div>
+                <div class="user-meta">9 listening • Host: Sami</div>
+              </div>
+              <button class="mini-btn call" onclick="joinRoom('Lo-Fi & Coffee Talk')">Join</button>
+            </div>
+          </div>
+          <div id="activeRoomBanner" class="muted" style="margin-top:12px;color:var(--cyan);">Not in any room yet.</div>
+        </div>
+      </section>
+
+      <section id="tab-chat" class="tab-panel">
+        <div class="card">
+          <div class="section-title">
+            <span id="chatPartnerName">Chat with Nila</span>
+            <span class="muted">1st msg free • 2nd msg paid</span>
+          </div>
+
+          <div id="chatMessages" class="chat-messages">
+            <div class="msg them">Hey! Welcome to CALL ME. Your first message is free—say hi!</div>
+          </div>
+
+          <div class="chat-input-row">
+            <input id="chatInput" class="input-field" type="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="btn-primary" style="width:auto;padding:0 16px;" onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-profile" class="tab-panel">
+        <div class="card">
+          <div class="section-title">Your Demo Profile</div>
+          <div class="user-info" style="margin-bottom:12px;">
+            <div class="user-name" id="profileNameText">Aarav</div>
+            <div class="user-meta" id="profileStatusText">Free Messages Used: 0 / 1 • Unlocked: No</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <button class="btn-secondary" onclick="openPaywall()">Test Paid Unlock Modal</button>
+            <button class="btn-secondary" onclick="resetDemo()" style="border-color:rgba(239,68,68,0.4);color:#fca5a5;">Reset Demo &amp; Logout</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">About CALL ME</div>
+          <div class="about-box">
+            <div class="logo-ring">
+              <div class="logo-inner">
+                <svg viewBox="0 0 64 64" width="36" height="36" fill="none">
+                  <circle cx="23" cy="25" r="6" fill="url(#callMeGrad)" />
+                  <circle cx="41" cy="25" r="6" fill="url(#callMeGrad)" />
+                  <path d="M14 44c0-5 4-8 9-8s9 3 9 8M32 44c0-5 4-8 9-8s9 3 9 8" stroke="url(#callMeGrad)" stroke-width="3.2" stroke-linecap="round" />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <div class="user-name">CALL ME v1.0 (Demo)</div>
+              <div class="user-meta">Casual Connect &amp; Chat • First message free, second message requires unlock.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="discover" onclick="switchTab('discover', this)">Discover</button>
+      <button class="nav-btn" data-tab="rooms" onclick="switchTab('rooms', this)">Rooms</button>
+      <button class="nav-btn" data-tab="chat" onclick="switchTab('chat', this)">Chat</button>
+      <button class="nav-btn" data-tab="profile" onclick="switchTab('profile', this)">Profile</button>
+    </nav>
+  </div>
+
+  <!-- PAYWALL MODAL -->
+  <div id="paywallModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="logo-ring">
+        <div class="logo-inner">
+          <svg viewBox="0 0 64 64" width="42" height="42" fill="none">
+            <circle cx="23" cy="25" r="6" fill="url(#callMeGrad)" />
+            <circle cx="41" cy="25" r="6" fill="url(#callMeGrad)" />
+            <path d="M14 44c0-5 4-8 9-8s9 3 9 8M32 44c0-5 4-8 9-8s9 3 9 8" stroke="url(#callMeGrad)" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+        </div>
+      </div>
+      <div style="font-size:18px;font-weight:800;">2nd Message Requires Payment</div>
+      <p class="muted" style="margin-top:6px;">
+        Your 1st free message has been used. Unlock unlimited messages to continue chatting.
+      </p>
+
+      <div class="plan-grid">
+        <div class="plan-box selected" id="planWeekly" onclick="selectPlan('weekly')">
+          <div style="font-size:12px;color:var(--text-secondary);">Weekly Pass</div>
+          <div style="font-size:18px;font-weight:800;margin-top:2px;">৳99</div>
+        </div>
+        <div class="plan-box" id="planMonthly" onclick="selectPlan('monthly')">
+          <div style="font-size:12px;color:var(--text-secondary);">Monthly Pass</div>
+          <div style="font-size:18px;font-weight:800;margin-top:2px;">৳299</div>
+        </div>
+      </div>
+
+      <div class="pay-methods">
+        <button class="pay-chip selected" onclick="selectMethod('bKash', this)">bKash</button>
+        <button class="pay-chip" onclick="selectMethod('Nagad', this)">Nagad</button>
+        <button class="pay-chip" onclick="selectMethod('Card', this)">Card</button>
+      </div>
+
+      <button class="btn-primary" onclick="completePayment()">Simulate Payment &amp; Unlock</button>
+      <button class="btn-secondary" style="margin-top:8px;" onclick="closePaywall()">Maybe Later</button>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      loggedIn: false,
+      userName: "Aarav",
+      freeMessagesUsed: 0,
+      isUnlocked: false,
+      selectedPlan: "Weekly (৳99)",
+      selectedMethod: "bKash",
+      callSeconds: 0,
+      callInterval: null,
+      muted: false
+    };
+
+    const profiles = [
+      { id: 1, name: "Nila", initials: "NL", vibe: "Voice Chat", bio: "Up for a quick voice chat or coffee talk" },
+      { id: 2, name: "Rafi", initials: "RF", vibe: "Late Night", bio: "Night owl • Casual convo & stories" },
+      { id: 3, name: "Maya", initials: "MY", vibe: "Music", bio: "Indie playlists & chill vibes" }
+    ];
+
+    function renderProfiles(filter = "All") {
+      const list = document.getElementById("discoverList");
+      const filtered = filter === "All" ? profiles : profiles.filter(p => p.vibe === filter);
+      list.innerHTML = filtered.map(p => `
+        <div class="user-card">
+          <div class="avatar-circle">${p.initials}</div>
+          <div class="user-info">
+            <div class="user-name">${p.name} • <span class="muted">${p.vibe}</span></div>
+            <div class="user-meta">${p.bio}</div>
+          </div>
+          <div class="action-btns">
+            <button class="mini-btn call" onclick="startCall('${p.name}')">Call</button>
+            <button class="mini-btn" onclick="openChatWith('${p.name}')">Chat</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterVibe(vibe, btn) {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      renderProfiles(vibe);
+    }
+
+    function handleLogin() {
+      const nameInput = document.getElementById("loginName").value.trim();
+      state.userName = nameInput || "Guest";
+      state.loggedIn = true;
+      document.getElementById("loginScreen").classList.add("hidden");
+      syncUI();
+    }
+
+    function resetDemo() {
+      state.loggedIn = false;
+      state.freeMessagesUsed = 0;
+      state.isUnlocked = false;
+      endCall();
+      document.getElementById("chatMessages").innerHTML =
+        `<div class="msg them">Hey! Welcome to CALL ME. Your first message is free—say hi!</div>`;
+      document.getElementById("loginScreen").classList.remove("hidden");
+      syncUI();
+    }
+
+    function syncUI() {
+      document.getElementById("headerUserLabel").textContent = `Logged in as ${state.userName}`;
+      document.getElementById("profileNameText").textContent = state.userName;
+      document.getElementById("profileStatusText").textContent =
+        `Free Messages Used: ${Math.min(state.freeMessagesUsed, 1)} / 1 • Unlocked: ${state.isUnlocked ? "Yes" : "No"}`;
+
+      const badge = document.getElementById("quotaBadge");
+      if (state.isUnlocked) {
+        badge.textContent = "Unlimited Active";
+        badge.classList.remove("locked");
+      } else if (state.freeMessagesUsed === 0) {
+        badge.textContent = "1 Free Msg Left";
+        badge.classList.remove("locked");
+      } else {
+        badge.textContent = "2nd Msg Paid Lock";
+        badge.classList.add("locked");
+      }
+    }
+
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-panel").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function openChatWith(name) {
+      document.getElementById("chatPartnerName").textContent = `Chat with ${name}`;
+      const chatBtn = document.querySelector('.nav-btn[data-tab="chat"]');
+      switchTab("chat", chatBtn);
+    }
+
+    function sendMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!state.isUnlocked && state.freeMessagesUsed >= 1) {
+        openPaywall();
+        return;
+      }
+
+      const box = document.getElementById("chatMessages");
+      const meBubble = document.createElement("div");
+      meBubble.className = "msg me";
+      meBubble.textContent = text;
+      box.appendChild(meBubble);
+      input.value = "";
+
+      if (!state.isUnlocked) {
+        state.freeMessagesUsed += 1;
+        const sysBubble = document.createElement("div");
+        sysBubble.className = "msg system";
+        sysBubble.textContent = "1st free message used! Sending a 2nd message will require payment.";
+        box.appendChild(sysBubble);
+      }
+
+      syncUI();
+      box.scrollTop = box.scrollHeight;
+
+      setTimeout(() => {
+        const reply = document.createElement("div");
+        reply.className = "msg them";
+        reply.textContent = state.isUnlocked
+          ? "Got it! Unlimited chat is active now."
+          : "Nice to meet you! Try sending a 2nd message to see the payment prompt.";
+        box.appendChild(reply);
+        box.scrollTop = box.scrollHeight;
+      }, 650);
+    }
+
+    function startCall(name) {
+      endCall();
+      state.callSeconds = 0;
+      document.getElementById("callStatusText").textContent = `Connected on call with ${name}`;
+      document.getElementById("callTimer").textContent = "00:00";
+      state.callInterval = setInterval(() => {
+        state.callSeconds += 1;
+        const mins = String(Math.floor(state.callSeconds / 60)).padStart(2, "0");
+        const secs = String(state.callSeconds % 60).padStart(2, "0");
+        document.getElementById("callTimer").textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    function endCall() {
+      if (state.callInterval) {
+        clearInterval(state.callInterval);
+        state.callInterval = null;
+      }
+      document.getElementById("callStatusText").textContent = "Call ended — Quick Match Ready";
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      document.getElementById("muteBtn").textContent = `Mute: ${state.muted ? "ON" : "OFF"}`;
+    }
+
+    function joinRoom(roomName) {
+      document.getElementById("activeRoomBanner").textContent = `Joined live room: ${roomName} (Mic ready)`;
+    }
+
+    function openPaywall() {
+      document.getElementById("paywallModal").classList.add("open");
+    }
+
+    function closePaywall() {
+      document.getElementById("paywallModal").classList.remove("open");
+    }
+
+    function selectPlan(plan) {
+      state.selectedPlan = plan === "weekly" ? "Weekly (৳99)" : "Monthly (৳299)";
+      document.getElementById("planWeekly").classList.toggle("selected", plan === "weekly");
+      document.getElementById("planMonthly").classList.toggle("selected", plan === "monthly");
+    }
+
+    function selectMethod(method, btn) {
+      state.selectedMethod = method;
+      document.querySelectorAll(".pay-chip").forEach(c => c.classList.remove("selected"));
+      btn.classList.add("selected");
+    }
+
+    function completePayment() {
+      state.isUnlocked = true;
+      closePaywall();
+      syncUI();
+      const box = document.getElementById("chatMessages");
+      const sysBubble = document.createElement("div");
+      sysBubble.className = "msg system";
+      sysBubble.textContent = `Unlocked via ${state.selectedMethod} (${state.selectedPlan})! You can now send unlimited messages.`;
+      box.appendChild(sysBubble);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    renderProfiles();
+    syncUI();
+  </script>
+</body>
+</html>
